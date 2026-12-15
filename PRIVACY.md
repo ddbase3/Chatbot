@@ -320,3 +320,5 @@ including URLs to an independently authorized FileManager. This is passed via
 the existing `setData()` contract without copying configuration records,
 storage owners or uploaded bytes into Chatbot. The storage and endpoint owner
 remain accountable for access decisions, retention, export and deletion.
+
+Speech service selection now reads the existing effective provider settings catalog through `IServiceConfigurationService`. The administrator receives eligible identifiers and labels, not resolved credentials. This lookup creates no additional settings record, external call or recipient. Existing speech requests, authorization and retention behavior are unchanged.

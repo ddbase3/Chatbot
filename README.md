@@ -233,3 +233,5 @@ The BASE3 Chat project supplies the `chatbot/default` identity and the existing
 ClientStack FileManager endpoint URLs. Other hosts supply their own trusted
 display data without creating separate Settings tabs or configuring endpoints
 from request parameters.
+
+Provider speech selections in chatbot administration use the runtime-bound `IServiceConfigurationService` from AssistantFoundation. The active runtime supplies the effective STT/TTS catalog; only effectively enabled configurations are offered. MissionBay binds this contract in its plugin initialization. Hosts supplying another provider settings implementation must bind the same contract. No separate speech configuration catalog is introduced.

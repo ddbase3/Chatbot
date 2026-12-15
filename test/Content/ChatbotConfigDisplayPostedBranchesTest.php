@@ -242,7 +242,7 @@ final class ChatbotConfigDisplayPostedBranchesTest extends TestCase {
 		$auth->method('getDefaultAuthority')->willReturn('base3-test');
 		$auth->method('decide')->willReturn(AuthorizationDecision::allow());
 
-		$display = new ChatbotConfigDisplay($view, $assets, $request, $store, $links, $map, $form, $runtime, $selector, $auth);
+		$display = new ChatbotConfigDisplay($view, $assets, $request, $store, $links, $map, $form, $runtime, $selector, $auth, $this->createStub(\Base3\AssistantFoundation\Api\IServiceConfigurationService::class));
 		$display->setData(['group' => 'chatbot', 'name' => 'sidebar']);
 		return $display;
 	}

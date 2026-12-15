@@ -28,6 +28,7 @@ use Base3\CoreFoundation\Usermanager\Permission;
 use Base3\Chatbot\SettingsTab\ChatbotconfigSettingsTab;
 use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
 use Base3\CoreFoundation\Settings\Api\ISettingsStore;
+use Base3\AssistantFoundation\Api\IServiceConfigurationService;
 use Base3\Chatbot\Api\IChatbotService;
 use JsonException;
 use RuntimeException;
@@ -71,7 +72,8 @@ class ChatbotConfigDisplay implements IDisplay {
 		private readonly IAgentConfigFormService $agentConfigFormService,
 		private readonly IAgentRuntimeRegistry $agentRuntimeRegistry,
 		private readonly IAgentRuntimeSelector $agentRuntimeSelector,
-		private readonly IAuthorizationService $authorization
+		private readonly IAuthorizationService $authorization,
+		private readonly IServiceConfigurationService $providerServices
 	) {}
 
 	public static function getName(): string {
@@ -696,7 +698,7 @@ class ChatbotConfigDisplay implements IDisplay {
 	 */
 	protected function listSpeechToTextServices(): array {
 		try {
-			$group = $this->settingsStore->getGroup('service-stt');
+			$group = $this->providerServices->getServices('service-stt');
 		}
 		catch(Throwable) {
 			return [];
@@ -710,7 +712,7 @@ class ChatbotConfigDisplay implements IDisplay {
 			if(strtolower(trim((string)($settings['serviceType'] ?? ''))) !== 'stt') {
 				continue;
 			}
-			if(!$this->toBool($settings['enabled'] ?? true)) {
+			if(!$this->providerServices->isEnabled($settings)) {
 				continue;
 			}
 
@@ -740,7 +742,7 @@ class ChatbotConfigDisplay implements IDisplay {
 	 */
 	protected function listTextToSpeechServices(): array {
 		try {
-			$group = $this->settingsStore->getGroup('service-tts');
+			$group = $this->providerServices->getServices('service-tts');
 		}
 		catch(Throwable) {
 			return [];
@@ -754,7 +756,7 @@ class ChatbotConfigDisplay implements IDisplay {
 			if(strtolower(trim((string)($settings['serviceType'] ?? ''))) !== 'tts') {
 				continue;
 			}
-			if(!$this->toBool($settings['enabled'] ?? true)) {
+			if(!$this->providerServices->isEnabled($settings)) {
 				continue;
 			}
 

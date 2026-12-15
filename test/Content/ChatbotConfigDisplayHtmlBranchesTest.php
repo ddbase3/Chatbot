@@ -330,7 +330,13 @@ final class ChatbotConfigDisplayHtmlBranchesTest extends TestCase {
 		$auth->method('getDefaultAuthority')->willReturn('base3-test');
 		$auth->method('decide')->willReturn($authorized ? AuthorizationDecision::allow() : AuthorizationDecision::deny());
 
-		return new ChatbotConfigDisplay($view, $assets, $request, $store, $links, $map, $agentForm, $runtime, $selector, $auth);
+		$providerServices = $this->createStub(\Base3\AssistantFoundation\Api\IServiceConfigurationService::class);
+		$providerServices->method('getServices')->willReturnCallback(static function(string $group) use ($speechGroups, $failSpeech): array {
+			if ($failSpeech) throw new RuntimeException('Provider catalog offline');
+			return $speechGroups[$group] ?? [];
+		});
+		$providerServices->method('isEnabled')->willReturnCallback(static fn(array $settings): bool => in_array($settings['enabled'] ?? true, [true, 1, '1', 'true', 'on', 'yes'], true) && ($settings['connectionEnabled'] ?? true));
+		return new ChatbotConfigDisplay($view, $assets, $request, $store, $links, $map, $agentForm, $runtime, $selector, $auth, $providerServices);
 	}
 }
 

@@ -196,7 +196,7 @@ final class ChatbotConfigDisplayMethodContractsTest extends TestCase {
 			$forms,
 			$registry ?? $this->createStub(IAgentRuntimeRegistry::class),
 			$selector,
-			$this->createStub(IAuthorizationService::class)
+			$this->createStub(IAuthorizationService::class), $this->createStub(\Base3\AssistantFoundation\Api\IServiceConfigurationService::class)
 		);
 	}
 }
