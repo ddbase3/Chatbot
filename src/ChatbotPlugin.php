@@ -25,6 +25,7 @@ use Base3\AssistantFoundation\Api\IAgentTextTaskService;
 use Base3\AssistantFoundation\Api\IAgentRuntimeSelector;
 use Base3\AssistantFoundation\Api\IAgentSuspensionRepository;
 use Base3\CoreFoundation\Api\IRequest;
+use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
 use Base3\CoreFoundation\Language\Api\ILanguage;
 use Base3\CoreFoundation\Logger\Api\ILogger;
 use Base3\CoreFoundation\Settings\Api\ISettingsStore;
@@ -105,7 +106,11 @@ class ChatbotPlugin implements IPlugin {
 			)
 			->set(
 				ChatbotTurnRequestFactory::class,
-				fn($c) => new ChatbotTurnRequestFactory($c->get(IRequest::class)),
+				fn($c) => new ChatbotTurnRequestFactory(
+					$c->get(IRequest::class),
+					$c->get(SessionChatbotConversationDraftStore::class),
+					$c->get(ILinkTargetService::class)
+				),
 				IContainer::SHARED | IContainer::NOOVERWRITE
 			)
 			->set(

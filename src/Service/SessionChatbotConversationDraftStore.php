@@ -65,6 +65,30 @@ final class SessionChatbotConversationDraftStore {
 		return ChatbotConversationDraft::fromArray($rows[0]);
 	}
 
+	/** Verify a server-issued chat identity in the current session, even without conversation memory. */
+	public function findConversation(string $channelId, string $conversationId): ?ChatbotConversationDraft {
+		$data = $this->loadData();
+		$this->removeExpired($data);
+		$this->session->set(self::SESSION_KEY, $data);
+		foreach ($data[$this->channelKey($channelId)] ?? [] as $row) {
+			if (($row['conversation_id'] ?? null) === $conversationId) return ChatbotConversationDraft::fromArray($row);
+		}
+		return null;
+	}
+
+	/** @return array{host_conversation_scope:\Base3\AssistantFoundation\Dto\AgentConversationScope,host_conversation_expires_at:int} */
+	public function requireScopeContext(string $channelId, string $conversationId): array {
+		$draft = $this->findConversation($channelId, $conversationId);
+		if ($draft === null || $draft->getCreatedAt() + self::TTL_SECONDS <= time()) {
+			throw new \RuntimeException('Session conversation identity not found.');
+		}
+		$scope = \Base3\AssistantFoundation\Dto\AgentConversationScope::class;
+		return [
+			'host_conversation_scope' => new $scope($scope::OWNER_SESSION, $scope::ownerIdForSession($this->session->getId()), $channelId, $conversationId),
+			'host_conversation_expires_at' => $draft->getCreatedAt() + self::TTL_SECONDS
+		];
+	}
+
 	public function remove(string $channelId, string $draftId): void {
 		$data = $this->loadData();
 		$channelKey = $this->channelKey($channelId);

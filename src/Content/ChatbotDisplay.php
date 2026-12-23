@@ -113,10 +113,10 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		$backend = $this->resolveBackend($providedConfig);
 		$group = trim((string)($config['config_group'] ?? ''));
 		$name = trim((string)($config['config_name'] ?? ''));
-		$conversationEnabled = $group !== ''
-			&& $name !== ''
-			&& $this->settingsService->hasConversationMemory($config);
-		$historyEnabled = $conversationEnabled
+		$hasMemory = $this->settingsService->hasConversationMemory($config);
+		$hasWorkspace = !empty($storedConfig['workspace_service']);
+		$conversationEnabled = $group !== '' && $name !== '' && ($hasMemory || $hasWorkspace);
+		$historyEnabled = $conversationEnabled && $hasMemory
 			&& $this->toBool($config['chat_history_enabled'] ?? $defaults['chat_history_enabled']);
 		$aiNotice = trim((string)($config['ai_notice_text'] ?? $defaults['ai_notice_text']));
 		if ($aiNotice === '') {
@@ -156,13 +156,15 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 			'text_to_speech_enabled' => $textToSpeechEnabled,
 			'use_threads' => false,
 			'conversation_enabled' => $conversationEnabled,
+			'workspace_enabled' => $conversationEnabled && $hasWorkspace,
+			'workspace_session_only' => $hasWorkspace && !$hasMemory,
 			'chat_history_enabled' => $historyEnabled,
 			'chat_history_panel_mode' => $this->normalizeEnum(
 				(string)($config['chat_history_panel_mode'] ?? $defaults['chat_history_panel_mode']),
 				['responsive', 'open', 'closed'],
 				'responsive'
 			),
-			'automatic_chat_titles' => $conversationEnabled
+			'automatic_chat_titles' => $conversationEnabled && $hasMemory
 				&& $this->toBool($config['automatic_chat_titles'] ?? $defaults['automatic_chat_titles']),
 			'first_message_mode' => $this->normalizeEnum(
 				(string)($config['first_message_mode'] ?? $defaults['first_message_mode']),
@@ -272,6 +274,7 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 	/** @param array<string,mixed> $config @return array<string,string> */
 	protected function buildConversationUrls(array $config): array {
 		$empty = [
+			'conversation_workspace_url' => '',
 			'conversation_state_url' => '',
 			'conversation_create_url' => '',
 			'conversation_materialize_url' => '',
@@ -289,6 +292,7 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		}
 
 		return [
+			'conversation_workspace_url' => !empty($config['workspace_enabled']) ? $this->linkTargetService->getLink(['name' => \Base3\Chatbot\Output\ChatbotConversationWorkspaceOutput::getName()], $params) : '',
 			'conversation_state_url' => $this->linkTargetService->getLink(['name' => ChatbotConversationStateOutput::getName()], $params),
 			'conversation_create_url' => $this->linkTargetService->getLink(['name' => ChatbotConversationCreateOutput::getName()], $params),
 			'conversation_materialize_url' => $this->linkTargetService->getLink(['name' => ChatbotConversationMaterializeOutput::getName()], $params),

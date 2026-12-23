@@ -322,3 +322,24 @@ storage owners or uploaded bytes into Chatbot. The storage and endpoint owner
 remain accountable for access decisions, retention, export and deletion.
 
 Speech service selection now reads the existing effective provider settings catalog through `IServiceConfigurationService`. The administrator receives eligible identifiers and labels, not resolved credentials. This lookup creates no additional settings record, external call or recipient. Existing speech requests, authorization and retention behavior are unchanged.
+
+## Optional remote workspace processing
+
+The authenticated host streams selected uploads and immutable downloads through
+the configured agent runtime; provider secrets remain server-side. The host may
+use a secure PHP temporary stream to validate a download before sending it as an
+attachment. Uploaded PHP temporary files are handled under existing server
+configuration. Explicit skill installation sends the selected archive or
+artifact identity and catalog revision. Session-only workspace mode retains the
+existing draft identity, opening state and one-hour expiration, not user/assistant
+conversation turns. Technical allocation references belong to MissionBay's
+existing StateStore integration. The browser receives scoped artifact metadata,
+not provider credentials or direct provider URLs. The assistant and existing
+tool logs or chat memory may receive a host download link containing the
+configuration, conversation, artifact ID and ETag. It has no bearer secret and
+does not authorize anonymous or other-user downloads. Existing log and memory
+retention rules apply; browser history may retain the link. Scope withdrawal
+and artifact expiry prevent reuse. No new store or recipient is introduced.
+Explicit new-chat release waits
+for remote cleanup. Session expiry does not synchronously erase remote data;
+see MissionBay and AgentSandbox privacy documentation.

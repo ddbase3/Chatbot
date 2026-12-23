@@ -50,11 +50,48 @@ final class ChatbotConversationService {
 		return 'chatbotconversationservice';
 	}
 
+	public function workspaceAction(string $group, string $name, string $conversationId, string $action, array $arguments = [], mixed $stream = null): array {
+		[$settings, $request, $channel] = $this->createRequest($group, $name, []);
+		if (!is_string($settings['workspace_service'] ?? null) || $settings['workspace_service'] === ''
+			|| !$this->conversationService instanceof \Base3\AssistantFoundation\Api\IAgentConversationWorkspaceService) {
+			throw new \RuntimeException('Workspace is not configured for this chatbot.');
+		}
+		$conversationId = $this->requireConversationId($conversationId);
+		$request = $this->workspaceRequest($settings, $request, $channel, $conversationId);
+		return $this->conversationService->workspaceAction($request, $conversationId, $action, $arguments, $stream);
+	}
+
+	/** The same host request, with a verified session scope only when no memory is selected. */
+	private function workspaceRequest(array $settings, AgentConversationRequest $request, string $channel, string $id): AgentConversationRequest {
+		if ($this->settingsService->hasConversationMemory($settings)) return $request;
+		return new AgentConversationRequest(
+			$request->getAgentConfiguration(),
+			array_replace($request->getContext(), $this->draftStore->requireScopeContext($channel, $id)),
+			$request->getNodeId()
+		);
+	}
+
+	/** Expose the session identity as a conversation selection, without storing user or assistant turns. */
+	private function sessionState(ChatbotConversationDraft $draft, string $channel): ChatbotConversationClientState {
+		$timestamp = gmdate(DATE_ATOM, $draft->getCreatedAt());
+		$conversation = new AgentConversation($draft->getConversationId(), $draft->getConversationId(),
+			AgentConversation::TITLE_SOURCE_TEMPORARY, $draft->getOpeningMessage(), $timestamp, $timestamp, $timestamp);
+		return $this->clientState(new AgentConversationState([$conversation], $conversation, $draft->getMessages(), 'assistant', []), $channel);
+	}
+
+	private function releaseSessionWorkspace(array $settings, AgentConversationRequest $request, string $channel, ChatbotConversationDraft $draft): void {
+		if (!$this->conversationService instanceof \Base3\AssistantFoundation\Api\IAgentConversationWorkspaceService) {
+			throw new \RuntimeException('Workspace runtime unavailable.');
+		}
+		$id = $draft->getConversationId();
+		$this->conversationService->workspaceAction($this->workspaceRequest($settings, $request, $channel, $id), $id, 'release');
+		$this->draftStore->remove($channel, $draft->getId());
+	}
+
 	public function isAvailable(string $group, string $name): bool {
 		try {
-			return $this->settingsService->hasConversationMemory(
-				$this->settingsService->get($group, $name)
-			);
+			$settings = $this->settingsService->get($group, $name);
+			return $this->settingsService->hasConversationMemory($settings) || !empty($settings['workspace_service']);
 		}
 		catch (Throwable) {
 			return false;
@@ -69,6 +106,13 @@ final class ChatbotConversationService {
 		array $reference = []
 	): ChatbotConversationClientState {
 		[$settings, $request, $channelId] = $this->createRequest($group, $name, $reference);
+		if (!$this->settingsService->hasConversationMemory($settings)) {
+			$draft = $conversationId !== ''
+				? $this->draftStore->findConversation($channelId, $this->requireConversationId($conversationId))
+				: ($this->draftStore->getLatest($channelId) ?? $this->createDraft($channelId, $settings, $reference));
+			if ($draft === null) throw new \RuntimeException('Session conversation not found.');
+			return $this->sessionState($draft, $channelId);
+		}
 		$state = $this->conversationService->getState($request, $conversationId);
 		if ($state->getActiveConversation() instanceof AgentConversation) {
 			return $this->clientState($state, $channelId);
@@ -87,6 +131,11 @@ final class ChatbotConversationService {
 		array $reference = []
 	): ChatbotConversationClientState {
 		[$settings, $request, $channelId] = $this->createRequest($group, $name, $reference);
+		if (!$this->settingsService->hasConversationMemory($settings)) {
+			$previous = $this->draftStore->getLatest($channelId);
+			if ($previous !== null) $this->releaseSessionWorkspace($settings, $request, $channelId, $previous);
+			return $this->sessionState($this->createDraft($channelId, $settings, $reference), $channelId);
+		}
 		if (!$this->toBool($settings['chat_history_enabled'] ?? true)) {
 			throw new \RuntimeException('Chat history is disabled for this chatbot.');
 		}
@@ -104,12 +153,15 @@ final class ChatbotConversationService {
 		string $draftId,
 		array $reference = []
 	): ChatbotConversationClientState {
-		[, $request, $channelId] = $this->createRequest($group, $name, $reference);
+		[$settings, $request, $channelId] = $this->createRequest($group, $name, $reference);
 		$draft = $this->draftStore->get($channelId, $this->requireDraftId($draftId));
 		if (!$draft instanceof ChatbotConversationDraft) {
 			throw new \RuntimeException('Conversation draft not found.');
 		}
 
+		if (!$this->settingsService->hasConversationMemory($settings)) {
+			return $this->sessionState($draft, $channelId);
+		}
 		$state = $this->conversationService->getState($request);
 		$conversation = $this->findConversation($state, $draft->getConversationId());
 		if (!$conversation instanceof AgentConversation) {
@@ -190,6 +242,12 @@ final class ChatbotConversationService {
 		array $reference = []
 	): ChatbotConversationClientState {
 		[$settings, $request, $channelId] = $this->createRequest($group, $name, $reference);
+		if (!$this->settingsService->hasConversationMemory($settings)) {
+			$draft = $this->draftStore->findConversation($channelId, $this->requireConversationId($conversationId));
+			if ($draft === null) throw new \RuntimeException('Session conversation not found.');
+			$this->releaseSessionWorkspace($settings, $request, $channelId, $draft);
+			return $this->sessionState($this->createDraft($channelId, $settings, $reference), $channelId);
+		}
 		$state = $this->conversationService->deleteConversation(
 			$request,
 			$this->requireConversationId($conversationId)
@@ -277,7 +335,7 @@ final class ChatbotConversationService {
 		$group = trim($group);
 		$name = trim($name);
 		$settings = $this->settingsService->require($group, $name);
-		if (!$this->settingsService->hasConversationMemory($settings)) {
+		if (!$this->settingsService->hasConversationMemory($settings) && empty($settings['workspace_service'])) {
 			throw new \RuntimeException('Chatbot conversation memory is not configured.');
 		}
 

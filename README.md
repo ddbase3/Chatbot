@@ -235,3 +235,28 @@ display data without creating separate Settings tabs or configuring endpoints
 from request parameters.
 
 Provider speech selections in chatbot administration use the runtime-bound `IServiceConfigurationService` from AssistantFoundation. The active runtime supplies the effective STT/TTS catalog; only effectively enabled configurations are offered. MissionBay binds this contract in its plugin initialization. Hosts supplying another provider settings implementation must bind the same contract. No separate speech configuration catalog is introduced.
+
+## Optional remote workspaces
+
+With MissionBay, select `workspace_service` independently of `memory_profile`.
+The existing conversation endpoints remain responsible for chat identity. A
+session-only workspace uses the existing transient draft store, not a conversation
+memory backend. The workspace panel supports file picker/drag-and-drop upload,
+immutable artifact downloads and explicit skill installation. A new session-only
+chat releases the preceding workspace. With a normal memory profile, conversation
+operations keep using that memory. See MissionBay's README for configuration and
+live acceptance.
+
+### Artifact links in assistant messages
+
+With Markdown rendering enabled, ask the agent to publish a file from
+`output/` or list previously published artifacts, then return the provided
+`download_url` as a Markdown link. The existing `ILinkTargetService`
+generates the link for the conversation workspace output using the current
+chatbot identity, conversation ID, artifact ID and ETag. The workspace panel
+continues to use the same authenticated download action. No change to the
+provider, browser token handling or workspace selection is needed. A link
+does not grant access: it works only while the current actor is allowed,
+the conversation and artifact exist, and the published revision is valid.
+The same behavior applies to session-only workspaces until their session
+scope is released or expires.

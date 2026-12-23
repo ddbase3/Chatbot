@@ -18,6 +18,7 @@
 namespace Base3\Chatbot\Service;
 
 use Base3\AssistantFoundation\Api\IAgentEventSink;
+use Base3\AssistantFoundation\Api\IAgentConversationWorkspaceService;
 use Base3\AssistantFoundation\Api\IAgentExecutionService;
 use Base3\AssistantFoundation\Dto\AgentExecutionRequest;
 use Base3\AssistantFoundation\Dto\AgentExecutionStatus;
@@ -163,7 +164,7 @@ abstract class AbstractChatbotService implements IChatbotService {
 
 	/** @return array<string,mixed> */
 	protected function getAgentContextVars(ChatbotTurnRequest $turn, array $chatbotSettings): array {
-		return [
+		$context = [
 			'reference' => $turn->getReference(),
 			'conversation_channel_id' => $this->conversationChannelResolver->resolve(
 				$turn->getConfigGroup(),
@@ -175,6 +176,16 @@ abstract class AbstractChatbotService implements IChatbotService {
 			'chatbot_config_name' => $turn->getConfigName(),
 			'chatbot_config' => $chatbotSettings
 		];
+		if (!empty($chatbotSettings['workspace_service'])) {
+			if (!$this->settingsService->hasConversationMemory($chatbotSettings)) {
+				$context = array_replace($context, $this->turnRequestFactory->requireSessionConversationScope(
+					$context['conversation_channel_id'], $turn->getConversationId()
+				));
+			}
+			$context[IAgentConversationWorkspaceService::ARTIFACT_DOWNLOAD_LINK_CONTEXT_KEY] =
+				$this->turnRequestFactory->createWorkspaceDownloadLink($turn);
+		}
+		return $context;
 	}
 
 	protected function getChatbotSettingString(array $settings, string $key, string $default = ''): string {
@@ -509,6 +520,7 @@ abstract class AbstractChatbotService implements IChatbotService {
 	protected function suggestPrompts(): string {
 		$turn = $this->turnRequestFactory->fromCurrentRequest();
 		$chatbotSettings = $this->getChatbotSettings($turn);
+		unset($chatbotSettings['workspace_service']);
 		$flowFile = $this->getSuggestionFlowFile();
 		$json = $flowFile !== '' ? @file_get_contents($flowFile) : false;
 		$config = is_string($json) ? json_decode($json, true) : null;

@@ -18,6 +18,8 @@
 namespace Base3\Chatbot\Service;
 
 use Base3\CoreFoundation\Api\IRequest;
+use Base3\CoreFoundation\LinkTarget\Api\ILinkTargetService;
+use Base3\Chatbot\Output\ChatbotConversationWorkspaceOutput;
 use Base3\Chatbot\Dto\ChatbotTurnRequest;
 
 /**
@@ -25,7 +27,11 @@ use Base3\Chatbot\Dto\ChatbotTurnRequest;
  */
 final class ChatbotTurnRequestFactory {
 
-	public function __construct(private readonly IRequest $request) {}
+	public function __construct(
+		private readonly IRequest $request,
+		private readonly ?SessionChatbotConversationDraftStore $draftStore = null,
+		private readonly ?ILinkTargetService $linkTargetService = null
+	) {}
 
 	public static function getName(): string {
 		return 'chatbotturnrequestfactory';
@@ -53,6 +59,36 @@ final class ChatbotTurnRequestFactory {
 		]);
 	}
 
+
+	public function requireSessionConversationScope(string $channelId, string $conversationId): array {
+		if ($this->draftStore === null) throw new \RuntimeException('Session conversation identity unavailable.');
+		return $this->draftStore->requireScopeContext($channelId, $conversationId);
+	}
+
+	/**
+	 * Build host links for artifacts returned during this explicit turn.
+	 * The callback captures only the host link generator and turn identity.
+	 * The existing workspace download action checks all permissions and the
+	 * exact immutable artifact revision again on every GET.
+	 *
+	 * @return \Closure(string,string):string
+	 * @throws \RuntimeException If the host link generator or identity is missing.
+	 */
+	public function createWorkspaceDownloadLink(ChatbotTurnRequest $turn): \Closure {
+		$links = $this->linkTargetService;
+		$params = [
+			'config_group' => $turn->getConfigGroup(),
+			'config_name' => $turn->getConfigName(),
+			'conversation_id' => $turn->getConversationId()
+		];
+		if ($links === null || in_array('', $params, true)) {
+			throw new \RuntimeException('Conversation workspace download target unavailable.');
+		}
+		return static fn(string $artifactId, string $etag): string => $links->getLink(
+			['name' => ChatbotConversationWorkspaceOutput::getName()],
+			$params + ['workspace_action' => 'download', 'artifact_id' => $artifactId, 'etag' => $etag]
+		);
+	}
 
 	private function readValue(string $key): mixed {
 		$value = $this->request->request($key);
