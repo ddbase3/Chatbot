@@ -249,10 +249,15 @@ live acceptance.
 
 The existing workspace endpoint accepts `area=input` on list/download
 requests to list actual input files (with a separate cursor) or download a
-canonical input path at the exact ETag. Default list/download behavior
-remains the immutable published artifact catalog. Both operations resolve the
-same verified conversation and reauthorize through the configured runtime.
-Raw work/output paths cannot be downloaded by this input operation.
+canonical input path at the exact ETag. To remove an uploaded file, the Input
+card sends a confirmed same-origin POST to the same endpoint with
+`X-BASE3-Workspace: 1`, `workspace_action=delete`, `area=input`, `path` and
+the listed `etag`. The verified conversation and configured runtime enforce
+write authorization and delete that exact revision. GET, cross-site, stale,
+missing, unallocated and foreign-conversation requests fail. The runtime
+does not allocate on deletion. Default list/download behavior remains the
+immutable published artifact catalog. Raw work/output paths cannot be
+downloaded or deleted by the input operations.
 
 ### Artifact links in assistant messages
 

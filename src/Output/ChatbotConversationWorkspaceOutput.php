@@ -36,7 +36,10 @@ final class ChatbotConversationWorkspaceOutput implements IOutput {
 	) {}
 
 	public static function getName(): string { return 'chatbotconversationworkspaceoutput'; }
-	public function getHelp(): string { return 'Conversation workspace upload, input and artifact download and explicit skill installation.'; }
+	public function getHelp(): string {
+		return 'Conversation workspace upload, input deletion, input and artifact download, ' .
+			'and explicit skill installation.';
+	}
 
 	public function getOutput(string $out = 'json', bool $final = false): string {
 		$stream = null;
@@ -44,7 +47,9 @@ final class ChatbotConversationWorkspaceOutput implements IOutput {
 			$method = strtoupper((string)$this->request->server('REQUEST_METHOD', ''));
 			if (strtolower((string)$this->request->server('HTTP_SEC_FETCH_SITE', '')) === 'cross-site') throw new RuntimeException('Invalid workspace request.');
 			$action = $this->value('workspace_action');
-			if (!in_array($action, ['list','upload','download','install','install_artifact'], true)) throw new RuntimeException('Invalid workspace action.');
+			if (!in_array($action, ['list', 'upload', 'download', 'delete', 'install', 'install_artifact'], true)) {
+				throw new RuntimeException('Invalid workspace action.');
+			}
 			$download = $action === 'download';
 			if ($download ? $method !== 'GET' : ($method !== 'POST' || $this->request->server('HTTP_X_BASE3_WORKSPACE') !== '1')) {
 				throw new RuntimeException('Invalid workspace request.');

@@ -350,3 +350,12 @@ same authenticated host output, temporary-stream validation, private no-store
 response and scope/revision checks. Input download URLs may appear in browser
 history; they contain no provider secrets and do not grant access. No raw
 work/output path, new recipient, durable copy or retention change is introduced.
+
+The Input card's explicit confirmed deletion sends the current conversation
+identity, canonical input path and exact ETag via the existing authenticated
+same-origin POST endpoint. The runtime reauthorizes write access and performs
+the revision-bound remote deletion; the host does not stage a copy or create
+a new recipient or record. Successful file deletion removes access through
+the previous input download link. It does not erase chat history, existing
+logs, derived files, published artifacts, installed skills or retained backups.
+The configured host and provider remain responsible for their retention policies.
