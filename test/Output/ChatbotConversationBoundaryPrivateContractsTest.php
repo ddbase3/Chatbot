@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -143,7 +143,9 @@ final class ChatbotConversationBoundaryPrivateContractsTest extends TestCase {
 		return $this->subject(ChatbotConversationCreateOutput::class);
 	}
 
-	/** @template T of AbstractChatbotConversationOutput @param class-string<T> $type @return T */
+	/**
+	 * @template T of AbstractChatbotConversationOutput @param class-string<T> $type @return T
+	 */
 	private function subject(string $type): AbstractChatbotConversationOutput {
 		return (new ReflectionClass($type))->newInstanceWithoutConstructor();
 	}

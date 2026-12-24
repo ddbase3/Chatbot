@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -217,7 +217,9 @@ final class ChatbotServiceTest extends TestCase {
 		$this->assertSame('air-1', $result->toArray()['interaction_requests'][0]['id'] ?? null);
 	}
 
-	/** @param array<string,mixed> $values */
+	/**
+	 * @param array<string,mixed> $values
+	 */
 	private function createRequest(array $values): IRequest {
 		$request = $this->createMock(IRequest::class);
 		$request->method('get')->willReturnCallback(

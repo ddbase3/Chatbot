@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -59,7 +59,9 @@ class ChatbotConfigDisplay implements IDisplay {
 
 	protected ?array $postedSettings = null;
 
-	/** @var array<string,string> */
+	/**
+	 * @var array<string,string>
+	 */
 	protected array $translations = [];
 
 	public function __construct(
@@ -652,7 +654,9 @@ class ChatbotConfigDisplay implements IDisplay {
 		}
 	}
 
-	/** @param array<int,string> $errors @return array{type:string,id:string}|array{} */
+	/**
+	 * @param array<int,string> $errors @return array{type:string,id:string}|array{}
+	 */
 	protected function validateBackend(string $backend, array &$errors): array {
 		if ($backend === '') {
 			$errors[] = $this->translate('select_backend_error', 'Please select a chatbot backend.');

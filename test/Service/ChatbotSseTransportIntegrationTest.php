@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -165,7 +165,9 @@ final class ChatbotSseTransportIntegrationTest extends TestCase {
 		$this->assertSame('error', $events[1]['payload']['status']);
 	}
 
-	/** @return array<int,array{name:string,payload:array<string,mixed>}> */
+	/**
+	 * @return array<int,array{name:string,payload:array<string,mixed>}>
+	 */
 	private function events(string $scenario): array {
 		$raw = $this->executeProbe($scenario);
 		$this->assertSame("\n\n", substr($raw, -2));

@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -22,10 +22,14 @@ namespace Base3\Chatbot\Dto;
  */
 final class ChatbotTurnRequest {
 
-	/** @var array<string,mixed> */
+	/**
+	 * @var array<string,mixed>
+	 */
 	private readonly array $payload;
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	public function __construct(array $payload) {
 		$payload['reference'] = $this->normalizeReference(
 			$payload['reference'] ?? null,
@@ -38,7 +42,9 @@ final class ChatbotTurnRequest {
 		$this->payload = $payload;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getPayload(): array {
 		return $this->payload;
 	}
@@ -56,7 +62,9 @@ final class ChatbotTurnRequest {
 		return trim((string)$value);
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getArray(string $key): array {
 		$value = $this->payload[$key] ?? null;
 
@@ -73,7 +81,9 @@ final class ChatbotTurnRequest {
 		return $prompt !== '' ? $prompt : $this->getString('user');
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getResume(): array {
 		return $this->getArray('resume');
 	}
@@ -105,7 +115,9 @@ final class ChatbotTurnRequest {
 	}
 
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getReference(): array {
 		return $this->getArray('reference');
 	}
@@ -120,7 +132,9 @@ final class ChatbotTurnRequest {
 		return preg_replace('/[^A-Za-z0-9._:-]+/', '', $value) ?? '';
 	}
 
-	/** @param array<string,mixed> $payload @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $payload @return array<string,mixed>
+	 */
 	private function normalizeResume(array $payload): array {
 		$raw = $payload['resume'] ?? null;
 		$resume = [];
@@ -161,7 +175,9 @@ final class ChatbotTurnRequest {
 		return $result;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	private function normalizeReference(mixed $raw, string $format): array {
 		if (is_array($raw)) {
 			return $this->normalizeArray($raw);
@@ -192,7 +208,9 @@ final class ChatbotTurnRequest {
 		return is_array($decoded) ? $this->normalizeArray($decoded) : [];
 	}
 
-	/** @param array<string|int,mixed> $data @return array<string|int,mixed> */
+	/**
+	 * @param array<string|int,mixed> $data @return array<string|int,mixed>
+	 */
 	private function normalizeArray(array $data, int $depth = 0): array {
 		if ($depth > 5) {
 			return [];

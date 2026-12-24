@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -88,7 +88,9 @@ final class ChatbotTurnPrepareOutput implements IOutput {
 		return 'Stores one chatbot turn and returns its single-use SSE stream URL.';
 	}
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	private function encode(array $payload): string {
 		$json = json_encode(
 			$payload,

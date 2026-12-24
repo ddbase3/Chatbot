@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -86,7 +86,9 @@ final class ChatbotExtensionServiceTest extends TestCase {
 		(new ChatbotExtensionRegistry($classMap))->all();
 	}
 
-	/** @param array<int,IAssistantResponseExtension> $extensions */
+	/**
+	 * @param array<int,IAssistantResponseExtension> $extensions
+	 */
 	private function createService(array $extensions, ISettingsStore $settingsStore): ChatbotExtensionService {
 		$classMap = $this->createStub(IClassMap::class);
 		$classMap->method('getInstancesByInterface')->willReturn(

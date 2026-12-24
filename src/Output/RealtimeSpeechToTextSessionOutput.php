@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -110,7 +110,9 @@ final class RealtimeSpeechToTextSessionOutput implements IOutput {
 		return preg_replace('/[^a-z0-9._-]+/', '', $value) ?? '';
 	}
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	private function encode(array $payload): string {
 		$json = json_encode(
 			$payload,

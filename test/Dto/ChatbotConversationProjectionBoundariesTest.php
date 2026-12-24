@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -125,7 +125,9 @@ final class ChatbotConversationProjectionBoundariesTest extends TestCase {
 		$this->assertCount(1, $projection->toArray()['interactions']);
 	}
 
-	/** @param array<int,mixed> $requests */
+	/**
+	 * @param array<int,mixed> $requests
+	 */
 	private function newSuspensionFixture(
 		bool $active,
 		string $status,

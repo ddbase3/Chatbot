@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -47,7 +47,9 @@ use PHPUnit\Framework\TestCase;
 
 final class TestableChatbotService extends ChatbotService {
 
-	/** @param array<string,mixed> $settings */
+	/**
+	 * @param array<string,mixed> $settings
+	 */
 	public function getTestSystemPrompt(array $settings): string {
 		return $this->getSystemPrompt($settings);
 	}

@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -33,12 +33,16 @@ use RuntimeException;
 
 final class TestableChatbotConfigDisplay extends ChatbotConfigDisplay {
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getTestResourcesConfig(): array {
 		return $this->getResourcesConfig();
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getTestContext(): array {
 		return $this->getContext(false);
 	}
@@ -51,12 +55,16 @@ final class TestableChatbotConfigDisplay extends ChatbotConfigDisplay {
 		return $this->loadSettings($context);
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function getTestDefaultSettings(): array {
 		return $this->getDefaultSettings();
 	}
 
-	/** @param array<string,mixed> $settings @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $settings @return array<string,mixed>
+	 */
 	public function normalizeTestSettings(array $settings): array {
 		return $this->normalizeSettings($settings);
 	}

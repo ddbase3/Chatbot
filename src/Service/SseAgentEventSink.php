@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -32,10 +32,14 @@ final class SseAgentEventSink implements IAgentEventSink {
 	private bool $started = false;
 	private bool $finished = false;
 
-	/** @var array<string,mixed> */
+	/**
+	 * @var array<string,mixed>
+	 */
 	private array $pendingTerminalPayload = [];
 
-	/** @var array<string,bool> */
+	/**
+	 * @var array<string,bool>
+	 */
 	private array $emittedEvents = [];
 
 	public function start(): void {
@@ -111,7 +115,9 @@ final class SseAgentEventSink implements IAgentEventSink {
 		return isset($this->emittedEvents[$eventName]);
 	}
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	private function writeEvent(string $name, array $payload): void {
 		$this->start();
 

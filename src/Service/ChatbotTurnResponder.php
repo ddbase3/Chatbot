@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -186,7 +186,9 @@ final class ChatbotTurnResponder {
 		$sink->finish($this->resolveTerminalStatus($result, $payload));
 	}
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	private function resolveTerminalStatus(ChatbotTurnResult $result, array $payload): ?string {
 		if ($result->getType() === 'cancelled') {
 			return 'cancelled';

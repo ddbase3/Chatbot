@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -85,15 +85,21 @@ abstract class AbstractChatbotConversationOutput implements IOutput, IOutputSche
 		];
 	}
 
-	/** @param array<string,mixed> $input @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $input @return array<string,mixed>
+	 */
 	abstract protected function handle(array $input): array;
 
-	/** @return array<int,string> */
+	/**
+	 * @return array<int,string>
+	 */
 	protected function getAllowedMethods(): array {
 		return ['POST'];
 	}
 
-	/** @param array<string,mixed> $input */
+	/**
+	 * @param array<string,mixed> $input
+	 */
 	protected function requireString(array $input, string $key): string {
 		$value = $input[$key] ?? null;
 		if (!is_scalar($value) && $value !== null) {
@@ -106,7 +112,9 @@ abstract class AbstractChatbotConversationOutput implements IOutput, IOutputSche
 		return $value;
 	}
 
-	/** @param array<string,mixed> $input @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $input @return array<string,mixed>
+	 */
 	protected function getReference(array $input): array {
 		$reference = $input['reference'] ?? [];
 		if (is_string($reference) && trim($reference) !== '') {
@@ -116,7 +124,9 @@ abstract class AbstractChatbotConversationOutput implements IOutput, IOutputSche
 		return is_array($reference) ? $this->normalizeArray($reference) : [];
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	private function readInput(): array {
 		$input = $this->request->allRequest();
 		$json = $this->request->getJsonBody();
@@ -141,7 +151,9 @@ abstract class AbstractChatbotConversationOutput implements IOutput, IOutputSche
 		}
 	}
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	private function encode(array $payload): string {
 		$json = json_encode(
 			$payload,
@@ -169,7 +181,9 @@ abstract class AbstractChatbotConversationOutput implements IOutput, IOutputSche
 		return 'internal_error';
 	}
 
-	/** @param array<string|int,mixed> $value @return array<string|int,mixed> */
+	/**
+	 * @param array<string|int,mixed> $value @return array<string|int,mixed>
+	 */
 	private function normalizeArray(array $value, int $depth = 0): array {
 		if ($depth > 5) {
 			return [];

@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -145,7 +145,9 @@ final class ChatbotDisplayEdgeCasesTest extends TestCase {
 		$this->assertSame('/service/texttospeech?config_group=chatbot&config_name=sidebar', $config['text_to_speech_url']);
 	}
 
-	/** @param array<string,mixed> $values @param array<string,mixed> $stored */
+	/**
+	 * @param array<string,mixed> $values @param array<string,mixed> $stored
+	 */
 	private function render(array $values = [], array $stored = [], string $runtimeId = 'missionbay', string $languageId = 'en'): array {
 		$links = $this->createStub(ILinkTargetService::class);
 		$links->method('getLink')->willReturnCallback(static function(array $target, array $params = []): string {

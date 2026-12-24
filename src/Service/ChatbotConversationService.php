@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -61,7 +61,9 @@ final class ChatbotConversationService {
 		return $this->conversationService->workspaceAction($request, $conversationId, $action, $arguments, $stream);
 	}
 
-	/** The same host request, with a verified session scope only when no memory is selected. */
+	/**
+	 * The same host request, with a verified session scope only when no memory is selected.
+	 */
 	private function workspaceRequest(array $settings, AgentConversationRequest $request, string $channel, string $id): AgentConversationRequest {
 		if ($this->settingsService->hasConversationMemory($settings)) return $request;
 		return new AgentConversationRequest(
@@ -71,7 +73,9 @@ final class ChatbotConversationService {
 		);
 	}
 
-	/** Expose the session identity as a conversation selection, without storing user or assistant turns. */
+	/**
+	 * Expose the session identity as a conversation selection, without storing user or assistant turns.
+	 */
 	private function sessionState(ChatbotConversationDraft $draft, string $channel): ChatbotConversationClientState {
 		$timestamp = gmdate(DATE_ATOM, $draft->getCreatedAt());
 		$conversation = new AgentConversation($draft->getConversationId(), $draft->getConversationId(),
@@ -98,7 +102,9 @@ final class ChatbotConversationService {
 		}
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function getState(
 		string $group,
 		string $name,
@@ -124,7 +130,9 @@ final class ChatbotConversationService {
 		return $this->draftClientState($state, $draft);
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function createConversation(
 		string $group,
 		string $name,
@@ -146,7 +154,9 @@ final class ChatbotConversationService {
 		return $this->draftClientState($state, $draft);
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function materializeConversation(
 		string $group,
 		string $name,
@@ -192,7 +202,9 @@ final class ChatbotConversationService {
 		return $this->clientState($state, $channelId);
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function activateConversation(
 		string $group,
 		string $name,
@@ -209,7 +221,9 @@ final class ChatbotConversationService {
 		);
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function renameConversation(
 		string $group,
 		string $name,
@@ -234,7 +248,9 @@ final class ChatbotConversationService {
 		);
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function deleteConversation(
 		string $group,
 		string $name,
@@ -262,7 +278,9 @@ final class ChatbotConversationService {
 		);
 	}
 
-	/** @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $reference
+	 */
 	public function generateAutomaticTitle(
 		string $group,
 		string $name,
@@ -382,7 +400,9 @@ final class ChatbotConversationService {
 		return new ChatbotConversationClientState($state, null, $pending, $suspensions);
 	}
 
-	/** @param array<string,mixed> $settings @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $settings @param array<string,mixed> $reference
+	 */
 	private function createDraft(
 		string $channelId,
 		array $settings,
@@ -465,7 +485,9 @@ final class ChatbotConversationService {
 		return $draftId;
 	}
 
-	/** @param array<int,array<string,mixed>> $messages @return array{0:string,1:string} */
+	/**
+	 * @param array<int,array<string,mixed>> $messages @return array{0:string,1:string}
+	 */
 	private function findInitialTurn(array $messages): array {
 		$userMessage = '';
 		$assistantMessage = '';

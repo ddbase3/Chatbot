@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -181,7 +181,9 @@ final class ChatbotAgentExecutionEdgeTest extends TestCase {
 		$this->assertSame('Done', $result->getText());
 	}
 
-	/** @param array<string,mixed> $result @param array<string,mixed> $settings @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $result @param array<string,mixed> $settings @return array<string,mixed>
+	 */
 	private function execute(array $result, array $settings = []): array {
 		$runtime = $this->createStub(IAgentExecutionService::class);
 		$runtime->method('execute')->willReturn(new AgentExecutionResult($result));
@@ -192,7 +194,9 @@ final class ChatbotAgentExecutionEdgeTest extends TestCase {
 		)->toArray();
 	}
 
-	/** @param array<string,mixed> $requestValues @param array<string,mixed> $settings */
+	/**
+	 * @param array<string,mixed> $requestValues @param array<string,mixed> $settings
+	 */
 	private function service(IAgentExecutionService $execution, array $requestValues = [], array $settings = []): TestableChatbotService {
 		$request = $this->createStub(IRequest::class);
 		$request->method('get')->willReturnCallback(static fn(string $key, mixed $default = null): mixed => $requestValues[$key] ?? $default);

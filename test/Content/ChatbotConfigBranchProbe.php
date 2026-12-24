@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -19,7 +19,9 @@ namespace Base3\Chatbot\Test\Content;
 
 use Base3\Chatbot\Content\ChatbotConfigDisplay;
 
-/** Exposes documented configuration boundaries without changing their behavior. */
+/**
+ * Exposes documented configuration boundaries without changing their behavior.
+ */
 final class ChatbotConfigBranchProbe extends ChatbotConfigDisplay {
 
 	public function inspectContext(bool $fromRequest): array {

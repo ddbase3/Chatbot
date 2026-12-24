@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -34,7 +34,9 @@ final class ChatbotSettingsService {
 		return 'chatbotsettingsservice';
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function get(string $group, string $name, array $default = []): array {
 		$group = trim($group);
 		$name = trim($name);
@@ -46,7 +48,9 @@ final class ChatbotSettingsService {
 		return is_array($settings) ? $settings : $default;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function require(string $group, string $name): array {
 		$group = trim($group);
 		$name = trim($name);
@@ -60,7 +64,9 @@ final class ChatbotSettingsService {
 		return $this->get($group, $name);
 	}
 
-	/** @param array<string,mixed> $settings @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $settings @return array<string,mixed>
+	 */
 	public function getAgentConfiguration(array $settings): array {
 		$configuration = $settings;
 		$runtimeId = $this->getRuntimeId($settings);
@@ -71,7 +77,9 @@ final class ChatbotSettingsService {
 		return $configuration;
 	}
 
-	/** @param array<string,mixed> $settings */
+	/**
+	 * @param array<string,mixed> $settings
+	 */
 	public function getRuntimeId(array $settings): string {
 		$runtimeId = $this->normalizeTechnicalId((string)($settings['agent_runtime'] ?? ''));
 		if ($runtimeId !== '') {
@@ -86,12 +94,16 @@ final class ChatbotSettingsService {
 		return '';
 	}
 
-	/** @param array<string,mixed> $settings */
+	/**
+	 * @param array<string,mixed> $settings
+	 */
 	public function hasConversationMemory(array $settings): bool {
 		return $this->normalizeTechnicalId((string)($settings['memory_profile'] ?? '')) !== '';
 	}
 
-	/** @param array<string,mixed> $settings */
+	/**
+	 * @param array<string,mixed> $settings
+	 */
 	public function selectRuntimeId(array $settings): string {
 		$runtimeId = $this->getRuntimeId($settings);
 		return $runtimeId !== '' ? $runtimeId : $this->runtimeSelector->selectRuntimeId($settings);

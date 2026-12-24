@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -35,7 +35,9 @@ final class PendingChatbotTurn {
 		return $this->request;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function toArray(): array {
 		return [
 			'service_id' => $this->serviceId,
@@ -43,7 +45,9 @@ final class PendingChatbotTurn {
 		];
 	}
 
-	/** @param array<string,mixed> $data */
+	/**
+	 * @param array<string,mixed> $data
+	 */
 	public static function fromArray(array $data): ?self {
 		$serviceId = trim((string)($data['service_id'] ?? ''));
 		$payload = $data['payload'] ?? null;

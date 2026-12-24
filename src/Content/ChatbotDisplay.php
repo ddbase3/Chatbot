@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -80,7 +80,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		$this->data = (array)$data;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	protected function getClientConfig(): array {
 		$defaultBackend = $this->getDefaultBackend();
 		$defaults = [
@@ -208,7 +210,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		];
 	}
 
-	/** @param array<string,mixed> $config @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $config @return array<string,mixed>
+	 */
 	protected function loadStoredConfig(array $config): array {
 		$group = trim((string)($config['config_group'] ?? ''));
 		$name = trim((string)($config['config_name'] ?? ''));
@@ -224,7 +228,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		}
 	}
 
-	/** @param array<string,mixed> $config */
+	/**
+	 * @param array<string,mixed> $config
+	 */
 	protected function buildServiceUrl(array $config): string {
 		$service = trim((string)($config['service'] ?? ''));
 		if ($service === '') {
@@ -245,7 +251,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		return $this->linkTargetService->getLink(['name' => ChatbotTurnCancelOutput::getName()]);
 	}
 
-	/** @param array<string,mixed> $config */
+	/**
+	 * @param array<string,mixed> $config
+	 */
 	protected function buildSpeechToTextSessionUrl(array $config): string {
 		$serviceId = $this->normalizeTechnicalKey((string)($config['speech_to_text_service'] ?? ''));
 		if (empty($config['speech_to_text_enabled']) || $serviceId === '' || $serviceId === self::DISABLED_VOICE_SERVICE) {
@@ -258,7 +266,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		return $this->linkTargetService->getLink(['name' => 'realtimespeechtotextsession'], $params);
 	}
 
-	/** @param array<string,mixed> $config */
+	/**
+	 * @param array<string,mixed> $config
+	 */
 	protected function buildTextToSpeechUrl(array $config): string {
 		$serviceId = $this->normalizeTechnicalKey((string)($config['text_to_speech_service'] ?? ''));
 		if (empty($config['text_to_speech_enabled']) || $serviceId === '' || $serviceId === self::DISABLED_VOICE_SERVICE) {
@@ -271,7 +281,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		return $this->linkTargetService->getLink(['name' => 'texttospeech'], $params);
 	}
 
-	/** @param array<string,mixed> $config @return array<string,string> */
+	/**
+	 * @param array<string,mixed> $config @return array<string,string>
+	 */
 	protected function buildConversationUrls(array $config): array {
 		$empty = [
 			'conversation_workspace_url' => '',
@@ -303,7 +315,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		];
 	}
 
-	/** @param array<string,mixed> $config @return array<string,string> */
+	/**
+	 * @param array<string,mixed> $config @return array<string,string>
+	 */
 	protected function getConfigIdentityParams(array $config): array {
 		$group = trim((string)($config['config_group'] ?? ''));
 		$name = trim((string)($config['config_name'] ?? ''));
@@ -313,7 +327,9 @@ class ChatbotDisplay implements IDisplay, ISchemaProvider {
 		return ['config_group' => $group, 'config_name' => $name];
 	}
 
-	/** @param array<string,mixed> $config */
+	/**
+	 * @param array<string,mixed> $config
+	 */
 	protected function resolveBackend(array $config): string {
 		$backend = strtolower(trim((string)($config['chatbot_backend'] ?? '')));
 		if (preg_match('/^(runtime|service):[a-z0-9._-]+$/', $backend) === 1) {

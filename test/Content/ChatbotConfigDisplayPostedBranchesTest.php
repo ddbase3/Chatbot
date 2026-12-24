@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -175,7 +175,9 @@ final class ChatbotConfigDisplayPostedBranchesTest extends TestCase {
 		$this->assertStringContainsString('valid JSON', $assigned['messages'][1]['text']);
 	}
 
-	/** @param array<string,mixed> $input */
+	/**
+	 * @param array<string,mixed> $input
+	 */
 	private function postJson(array $input, ?ISettingsStore $store = null, ?IAgentConfigFormService $form = null): array {
 		$assigned = [];
 		$result = json_decode($this->display($input, $store, $form, $assigned)->getOutput('json'), true);
@@ -183,7 +185,9 @@ final class ChatbotConfigDisplayPostedBranchesTest extends TestCase {
 		return $result;
 	}
 
-	/** @param array<string,mixed> $overrides @param array<string,mixed> $assigned */
+	/**
+	 * @param array<string,mixed> $overrides @param array<string,mixed> $assigned
+	 */
 	private function display(
 		array $overrides,
 		?ISettingsStore $store,

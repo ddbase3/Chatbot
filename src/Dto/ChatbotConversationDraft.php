@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -22,7 +22,9 @@ namespace Base3\Chatbot\Dto;
  */
 final class ChatbotConversationDraft {
 
-	/** @param array<int,array<string,mixed>> $messages */
+	/**
+	 * @param array<int,array<string,mixed>> $messages
+	 */
 	public function __construct(
 		private readonly string $id,
 		private readonly string $conversationId,
@@ -38,7 +40,9 @@ final class ChatbotConversationDraft {
 		}
 	}
 
-	/** @param array<string,mixed> $data */
+	/**
+	 * @param array<string,mixed> $data
+	 */
 	public static function fromArray(array $data): self {
 		return new self(
 			trim((string)($data['id'] ?? '')),
@@ -61,7 +65,9 @@ final class ChatbotConversationDraft {
 		return $this->openingMessage;
 	}
 
-	/** @return array<int,array<string,mixed>> */
+	/**
+	 * @return array<int,array<string,mixed>>
+	 */
 	public function getMessages(): array {
 		return $this->messages;
 	}
@@ -70,7 +76,9 @@ final class ChatbotConversationDraft {
 		return $this->createdAt;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function toStorageArray(): array {
 		return [
 			'id' => $this->id,
@@ -81,7 +89,9 @@ final class ChatbotConversationDraft {
 		];
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function toClientArray(): array {
 		return [
 			'id' => $this->id,

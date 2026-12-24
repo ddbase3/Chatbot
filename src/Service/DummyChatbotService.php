@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -111,7 +111,9 @@ class DummyChatbotService implements IChatbotService {
 		return $this->openingMessageService->createHeading($settings, $turn->getReference());
 	}
 
-	/** @return array<int,string> */
+	/**
+	 * @return array<int,string>
+	 */
 	protected function getResponseTokens(ChatbotTurnRequest $request): array {
 		return [
 			'OK.',

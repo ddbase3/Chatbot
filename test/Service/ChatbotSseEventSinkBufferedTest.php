@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -116,7 +116,9 @@ final class ChatbotSseEventSinkBufferedTest extends TestCase {
 		$this->assertSame("event: done\ndata: {\"status\":\"suspended\",\"marker\":2}\n\n", $wire);
 	}
 
-	/** @return array{0:string,1:SseAgentEventSink} */
+	/**
+	 * @return array{0:string,1:SseAgentEventSink}
+	 */
 	private function buffered(callable $action): array {
 		$sink = new SseAgentEventSink();
 		(new ReflectionProperty(SseAgentEventSink::class, 'started'))->setValue($sink, true);

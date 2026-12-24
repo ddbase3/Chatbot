@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -37,7 +37,9 @@ final class ChatbotExtensionService {
 		return 'chatbotextensionservice';
 	}
 
-	/** @return array<int,array<string,mixed>> */
+	/**
+	 * @return array<int,array<string,mixed>>
+	 */
 	public function getStates(): array {
 		$enabled = $this->getEnabledMap();
 		$states = [];
@@ -58,7 +60,9 @@ final class ChatbotExtensionService {
 		return $states;
 	}
 
-	/** @param array<int,string> $enabledIds */
+	/**
+	 * @param array<int,string> $enabledIds
+	 */
 	public function saveEnabled(array $enabledIds): void {
 		$available = $this->registry->all();
 		$selected = [];
@@ -81,7 +85,9 @@ final class ChatbotExtensionService {
 		$this->settingsStore->save();
 	}
 
-	/** @param array<string,mixed> $context */
+	/**
+	 * @param array<string,mixed> $context
+	 */
 	public function composeSystemPrompt(string $prompt, array $context = []): string {
 		$blocks = [];
 		foreach ($this->getEnabledExtensions() as $extension) {
@@ -133,7 +139,9 @@ final class ChatbotExtensionService {
 		];
 	}
 
-	/** @return array<string,IAssistantResponseExtension> */
+	/**
+	 * @return array<string,IAssistantResponseExtension>
+	 */
 	private function getEnabledExtensions(): array {
 		$enabled = $this->getEnabledMap();
 		$extensions = [];
@@ -148,7 +156,9 @@ final class ChatbotExtensionService {
 		return $extensions;
 	}
 
-	/** @return array<string,bool> */
+	/**
+	 * @return array<string,bool>
+	 */
 	private function getEnabledMap(): array {
 		$settings = $this->settingsStore->get(self::SETTINGS_GROUP, self::SETTINGS_NAME, []);
 		$values = is_array($settings) && is_array($settings['enabled'] ?? null)

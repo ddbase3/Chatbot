@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -26,7 +26,9 @@ use RuntimeException;
  */
 final class ChatbotServiceRegistry {
 
-	/** @var array<string,IChatbotService>|null */
+	/**
+	 * @var array<string,IChatbotService>|null
+	 */
 	private ?array $services = null;
 
 	public function __construct(private readonly IClassMap $classMap) {}
@@ -50,7 +52,9 @@ final class ChatbotServiceRegistry {
 		return $this->getServices()[$serviceId];
 	}
 
-	/** @return array<string,IChatbotService> */
+	/**
+	 * @return array<string,IChatbotService>
+	 */
 	private function getServices(): array {
 		if ($this->services !== null) {
 			return $this->services;

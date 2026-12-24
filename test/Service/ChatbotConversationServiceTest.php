@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -231,7 +231,9 @@ final class ChatbotConversationServiceTest extends TestCase {
 		);
 	}
 
-	/** @param array<string,mixed> $overrides */
+	/**
+	 * @param array<string,mixed> $overrides
+	 */
 	private function createService(
 		IAgentConversationService $conversationRuntime,
 		array $overrides = [],
@@ -291,7 +293,9 @@ final class ChatbotConversationServiceTest extends TestCase {
 		);
 	}
 
-	/** @param array<int,array<string,mixed>> $messages */
+	/**
+	 * @param array<int,array<string,mixed>> $messages
+	 */
 	private function state(AgentConversation $conversation, array $messages = []): AgentConversationState {
 		return new AgentConversationState([$conversation], $conversation, $messages, 'assistant');
 	}

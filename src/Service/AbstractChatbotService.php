@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -162,7 +162,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		}
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	protected function getAgentContextVars(ChatbotTurnRequest $turn, array $chatbotSettings): array {
 		$context = [
 			'reference' => $turn->getReference(),
@@ -261,7 +263,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return '';
 	}
 
-	/** @param array<string,mixed> $resume @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $resume @return array<string,mixed>
+	 */
 	protected function buildAgentInputs(string $systemPrompt, string $userPrompt, array $resume = []): array {
 		$inputs = [
 			'system' => $systemPrompt,
@@ -275,7 +279,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return $inputs;
 	}
 
-	/** @param array<string,mixed> $chatbotSettings @return array<string,mixed> */
+	/**
+	 * @param array<string,mixed> $chatbotSettings @return array<string,mixed>
+	 */
 	protected function getAgentSettingsForExecution(array $chatbotSettings): array {
 		$settings = $this->settingsService->getAgentConfiguration($chatbotSettings);
 
@@ -313,7 +319,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 	}
 
 
-	/** @param array<string,mixed> $output */
+	/**
+	 * @param array<string,mixed> $output
+	 */
 	protected function isCancelledExecution(
 		AgentExecutionResult $result,
 		array $output,
@@ -345,7 +353,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return false;
 	}
 
-	/** @param array<string,mixed> $output @return array<string,mixed>|null */
+	/**
+	 * @param array<string,mixed> $output @return array<string,mixed>|null
+	 */
 	protected function extractInteractionRequired(
 		AgentExecutionResult $result,
 		array $output,
@@ -392,7 +402,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return null;
 	}
 
-	/** @param array<int,mixed> $requests @return array<int,array<string,mixed>> */
+	/**
+	 * @param array<int,mixed> $requests @return array<int,array<string,mixed>>
+	 */
 	protected function normalizeInteractionRequests(array $requests): array {
 		$result = [];
 		foreach ($requests as $request) {
@@ -408,7 +420,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return $result;
 	}
 
-	/** @param array<string,mixed> $output @return array<string,mixed>|null */
+	/**
+	 * @param array<string,mixed> $output @return array<string,mixed>|null
+	 */
 	protected function extractAssistantMessage(array $output, string $assistantNodeId): ?array {
 		if (isset($output[$assistantNodeId]['message']) && is_array($output[$assistantNodeId]['message'])) {
 			return $output[$assistantNodeId]['message'];
@@ -425,7 +439,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return null;
 	}
 
-	/** @param array<string,mixed> $output */
+	/**
+	 * @param array<string,mixed> $output
+	 */
 	protected function extractFlowError(array $output, string $assistantNodeId): string {
 		if (isset($output[$assistantNodeId]['error']) && is_scalar($output[$assistantNodeId]['error'])) {
 			return trim((string)$output[$assistantNodeId]['error']);
@@ -442,7 +458,9 @@ abstract class AbstractChatbotService implements IChatbotService {
 		return '';
 	}
 
-	/** @param array<string,mixed> $output */
+	/**
+	 * @param array<string,mixed> $output
+	 */
 	protected function describeFlowOutput(array $output): string {
 		$nodeIds = array_values(array_filter(
 			array_map('strval', array_keys($output)),

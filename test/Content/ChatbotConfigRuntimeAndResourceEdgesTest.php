@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -154,7 +154,9 @@ final class ChatbotConfigRuntimeAndResourceEdgesTest extends TestCase {
 		$this->assertSame(['course' => 17, 'context' => ['title' => 'Muenchen']], json_decode($assigned['values']['reference_json'], true));
 	}
 
-	/** @param array<string,mixed> $assigned */
+	/**
+	 * @param array<string,mixed> $assigned
+	 */
 	private function newConfigDisplayFixture(
 		?IAgentConfigFormService $forms = null,
 		?IAgentRuntimeSelector $selector = null,

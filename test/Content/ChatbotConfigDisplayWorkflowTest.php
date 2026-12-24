@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -180,7 +180,9 @@ final class ChatbotConfigDisplayWorkflowTest extends TestCase {
 		}
 	}
 
-	/** @param array<string,mixed> $overrides */
+	/**
+	 * @param array<string,mixed> $overrides
+	 */
 	private function postJson(array $overrides, ?ISettingsStore $store = null): array {
 		$reply = $this->makeDisplay($overrides, $store)->getOutput('json');
 		$decoded = json_decode($reply, true);
@@ -188,7 +190,9 @@ final class ChatbotConfigDisplayWorkflowTest extends TestCase {
 		return $decoded;
 	}
 
-	/** @param array<string,mixed> $overrides */
+	/**
+	 * @param array<string,mixed> $overrides
+	 */
 	private function makeDisplay(array $overrides, ?ISettingsStore $store = null, bool $allowed = true): TestableChatbotConfigDisplay {
 		$input = array_replace([
 			'chatbot_config_action' => ($overrides['action'] ?? '') === 'save' ? 'save' : '',

@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -65,7 +65,9 @@ final class SessionChatbotConversationDraftStore {
 		return ChatbotConversationDraft::fromArray($rows[0]);
 	}
 
-	/** Verify a server-issued chat identity in the current session, even without conversation memory. */
+	/**
+	 * Verify a server-issued chat identity in the current session, even without conversation memory.
+	 */
 	public function findConversation(string $channelId, string $conversationId): ?ChatbotConversationDraft {
 		$data = $this->loadData();
 		$this->removeExpired($data);
@@ -76,7 +78,9 @@ final class SessionChatbotConversationDraftStore {
 		return null;
 	}
 
-	/** @return array{host_conversation_scope:\Base3\AssistantFoundation\Dto\AgentConversationScope,host_conversation_expires_at:int} */
+	/**
+	 * @return array{host_conversation_scope:\Base3\AssistantFoundation\Dto\AgentConversationScope,host_conversation_expires_at:int}
+	 */
 	public function requireScopeContext(string $channelId, string $conversationId): array {
 		$draft = $this->findConversation($channelId, $conversationId);
 		if ($draft === null || $draft->getCreatedAt() + self::TTL_SECONDS <= time()) {
@@ -99,7 +103,9 @@ final class SessionChatbotConversationDraftStore {
 		$this->session->set(self::SESSION_KEY, $data);
 	}
 
-	/** @return array<string,array<string,array<string,mixed>>> */
+	/**
+	 * @return array<string,array<string,array<string,mixed>>>
+	 */
 	private function loadData(): array {
 		$this->ensureStarted();
 		$data = $this->session->get(self::SESSION_KEY, []);
@@ -107,7 +113,9 @@ final class SessionChatbotConversationDraftStore {
 		return is_array($data) ? $data : [];
 	}
 
-	/** @param array<string,array<string,array<string,mixed>>> $data */
+	/**
+	 * @param array<string,array<string,array<string,mixed>>> $data
+	 */
 	private function removeExpired(array &$data): void {
 		$minimumCreatedAt = time() - self::TTL_SECONDS;
 		foreach ($data as $channelKey => &$drafts) {

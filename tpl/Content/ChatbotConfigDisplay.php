@@ -1,5 +1,21 @@
 <?php
-	$values = is_array($this->_['values'] ?? null) ? $this->_['values'] : [];
+
+/***********************************************************************
+ * This file is part of Chatbot for BASE3 Framework.
+ *
+ * Chatbot extends the BASE3 framework with a modular API
+ * foundation for flow-based chatbot services and interfaces.
+ * It provides reusable components for AI-driven conversations.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0-or-later
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de/v/chatbot
+ * https://github.com/ddbase3/Chatbot
+ **********************************************************************/
+
+$values = is_array($this->_['values'] ?? null) ? $this->_['values'] : [];
 	$bricks = is_array($this->_['bricks']['chatbot_configuration'] ?? null) ? $this->_['bricks']['chatbot_configuration'] : [];
 	$messages = is_array($this->_['messages'] ?? null) ? $this->_['messages'] : [];
 	$backendOptions = is_array($this->_['backend_options'] ?? null) ? $this->_['backend_options'] : [];

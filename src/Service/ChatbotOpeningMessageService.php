@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -64,7 +64,9 @@ final class ChatbotOpeningMessageService {
 		return $headings[array_rand($headings)];
 	}
 
-	/** @param array<string,mixed> $settings */
+	/**
+	 * @param array<string,mixed> $settings
+	 */
 	public function getFirstMessageMode(array $settings): string {
 		return $this->normalizeFirstMessageMode(
 			(string)($settings['first_message_mode'] ?? self::FIRST_MESSAGE_MODE_NONE)
@@ -94,7 +96,9 @@ final class ChatbotOpeningMessageService {
 		return $messages[array_rand($messages)];
 	}
 
-	/** @param array<string,mixed> $settings @param array<string,mixed> $reference */
+	/**
+	 * @param array<string,mixed> $settings @param array<string,mixed> $reference
+	 */
 	private function createContextualMessage(array $settings, array $reference): string {
 		$now = new \DateTimeImmutable('now');
 		$language = trim((string)($settings['default_lang'] ?? ''));
@@ -149,7 +153,9 @@ final class ChatbotOpeningMessageService {
 			: self::FIRST_MESSAGE_MODE_NONE;
 	}
 
-	/** @return array<int,string> */
+	/**
+	 * @return array<int,string>
+	 */
 	private function normalizeConfiguredMessages(mixed $value): array {
 		if (is_string($value)) {
 			$value = [$value];
@@ -171,7 +177,9 @@ final class ChatbotOpeningMessageService {
 		return array_values($result);
 	}
 
-	/** @return array<int,string> */
+	/**
+	 * @return array<int,string>
+	 */
 	private function normalizeMessages(mixed $value): array {
 		if (is_string($value)) {
 			$value = [$value];

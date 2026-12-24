@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -171,7 +171,9 @@ final class ChatbotAgentResultEnvelopeTest extends TestCase {
 		$this->assertSame('Available text', $result['text']);
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	private function evaluateExecutionEnvelope(AgentExecutionResult $response): array {
 		$execution = $this->createStub(IAgentExecutionService::class);
 		$execution->method('execute')->willReturn($response);

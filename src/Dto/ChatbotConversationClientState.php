@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -28,7 +28,9 @@ use Base3\AssistantFoundation\Dto\AgentSuspensionState;
  */
 final class ChatbotConversationClientState {
 
-	/** @param array<int,AgentSuspensionState> $suspensions */
+	/**
+	 * @param array<int,AgentSuspensionState> $suspensions
+	 */
 	public function __construct(
 		private readonly AgentConversationState $state,
 		private readonly ?ChatbotConversationDraft $draft = null,
@@ -48,12 +50,16 @@ final class ChatbotConversationClientState {
 		return $this->pendingSuspension;
 	}
 
-	/** @return array<int,AgentSuspensionState> */
+	/**
+	 * @return array<int,AgentSuspensionState>
+	 */
 	public function getSuspensions(): array {
 		return $this->suspensions;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function toArray(): array {
 		$pending = $this->pendingSuspension instanceof AgentSuspensionState
 			? $this->toClientSuspension($this->pendingSuspension)
@@ -75,7 +81,9 @@ final class ChatbotConversationClientState {
 		);
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	private function toClientSuspension(AgentSuspensionState $suspension): array {
 		$resolution = $suspension->getResolution();
 
@@ -96,7 +104,9 @@ final class ChatbotConversationClientState {
 		];
 	}
 
-	/** @return array<string,mixed>|null */
+	/**
+	 * @return array<string,mixed>|null
+	 */
 	private function toClientRequest(mixed $request): ?array {
 		if ($request instanceof AgentInteractionRequest) {
 			return [
@@ -122,7 +132,9 @@ final class ChatbotConversationClientState {
 		];
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	private function toClientResolution(AgentSuspensionResolution $resolution): array {
 		return [
 			'outcome' => $resolution->getOutcome(),

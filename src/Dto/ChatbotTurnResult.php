@@ -8,7 +8,7 @@
  * It provides reusable components for AI-driven conversations.
  *
  * Developed by Daniel Dahme
- * Licensed under GPL-3.0
+ * Licensed under GPL-3.0-or-later
  * https://www.gnu.org/licenses/gpl-3.0.en.html
  *
  * https://base3.de/v/chatbot
@@ -22,7 +22,9 @@ namespace Base3\Chatbot\Dto;
  */
 final class ChatbotTurnResult {
 
-	/** @param array<string,mixed> $payload */
+	/**
+	 * @param array<string,mixed> $payload
+	 */
 	private function __construct(
 		private readonly string $type,
 		private readonly array $payload
@@ -39,7 +41,9 @@ final class ChatbotTurnResult {
 		]);
 	}
 
-	/** @param array<int,array<string,mixed>> $interactionRequests */
+	/**
+	 * @param array<int,array<string,mixed>> $interactionRequests
+	 */
 	public static function interactionRequired(
 		string $status,
 		string $resumeHandle,
@@ -91,7 +95,9 @@ final class ChatbotTurnResult {
 		return $this->type;
 	}
 
-	/** @return array<string,mixed> */
+	/**
+	 * @return array<string,mixed>
+	 */
 	public function toArray(): array {
 		return $this->payload;
 	}
