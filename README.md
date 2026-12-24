@@ -247,6 +247,13 @@ chat releases the preceding workspace. With a normal memory profile, conversatio
 operations keep using that memory. See MissionBay's README for configuration and
 live acceptance.
 
+The existing workspace endpoint accepts `area=input` on list/download
+requests to list actual input files (with a separate cursor) or download a
+canonical input path at the exact ETag. Default list/download behavior
+remains the immutable published artifact catalog. Both operations resolve the
+same verified conversation and reauthorize through the configured runtime.
+Raw work/output paths cannot be downloaded by this input operation.
+
 ### Artifact links in assistant messages
 
 With Markdown rendering enabled, ask the agent to publish a file from

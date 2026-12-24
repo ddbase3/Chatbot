@@ -36,7 +36,7 @@ final class ChatbotConversationWorkspaceOutput implements IOutput {
 	) {}
 
 	public static function getName(): string { return 'chatbotconversationworkspaceoutput'; }
-	public function getHelp(): string { return 'Conversation workspace upload, artifact download and explicit skill installation.'; }
+	public function getHelp(): string { return 'Conversation workspace upload, input and artifact download and explicit skill installation.'; }
 
 	public function getOutput(string $out = 'json', bool $final = false): string {
 		$stream = null;
@@ -52,7 +52,7 @@ final class ChatbotConversationWorkspaceOutput implements IOutput {
 			// The custom header is mandatory on mutations, including multipart forms.
 			// Do not enable cross-origin access to this authenticated endpoint.
 			$args = [];
-			foreach (['artifact_id','etag','sha256','catalog_etag','cursor'] as $key) {
+			foreach (['artifact_id','etag','sha256','catalog_etag','cursor','area','path'] as $key) {
 				$value = $this->value($key);
 				if ($value !== '') $args[$key] = $value;
 			}

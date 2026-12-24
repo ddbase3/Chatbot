@@ -343,3 +343,10 @@ and artifact expiry prevent reuse. No new store or recipient is introduced.
 Explicit new-chat release waits
 for remote cleanup. Session expiry does not synchronously erase remote data;
 see MissionBay and AgentSandbox privacy documentation.
+
+Workspace input listing exposes the current authorized conversation's input
+file paths, names, sizes and ETags to the browser. Input downloads use the
+same authenticated host output, temporary-stream validation, private no-store
+response and scope/revision checks. Input download URLs may appear in browser
+history; they contain no provider secrets and do not grant access. No raw
+work/output path, new recipient, durable copy or retention change is introduced.
