@@ -194,7 +194,8 @@ final class ChatbotAgentResultEnvelopeTest extends TestCase {
 			new ChatbotTurnResponder(
 				$language,
 				new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
-				$this->createStub(ILogger::class)
+				$this->createStub(ILogger::class),
+				new \Base3\Core\Session\NoSession\NoSession()
 			),
 			new ChatbotConversationChannelResolver(),
 			new ChatbotExtensionService(new ChatbotExtensionRegistry($map), $store),

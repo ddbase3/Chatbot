@@ -272,3 +272,7 @@ does not grant access: it works only while the current actor is allowed,
 the conversation and artifact exist, and the published revision is valid.
 The same behavior applies to session-only workspaces until their session
 scope is released or expires.
+
+## Long-running REST and SSE turns
+
+The shared turn responder releases the existing session after request preparation/claim and before executing a turn or starting SSE. A failed release prevents execution. Pending turn tickets and draft read/modify/write operations use the existing injected ISession in short scopes. Cancellation uses the original turn session key; no new state store is introduced. External factories for ChatbotTurnResponder and SessionChatbotTurnRequestStore must inject the same ISession from the host container. This releases the PHP session lock, not the webserver request lifetime; HTTP, proxy and PHP limits still apply.

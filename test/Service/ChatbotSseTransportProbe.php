@@ -106,12 +106,15 @@ final class ChatbotSseTransportProbe {
 	}
 
 	private static function runStream(string $scenario): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$session = new \Base3\Core\Session\PhpSession\PhpSession();
+		$store = new SessionChatbotTurnRequestStore($session);
 		$registry = new ChatbotServiceRegistry(new ChatbotSseProbeClassMap(new ServiceLocator()));
 		$responder = new ChatbotTurnResponder(
 			new ChatbotSseProbeLanguage(),
 			new ChatbotTurnCancellationService(new NoStateStore()),
-			new ChatbotSseProbeLogger()
+			new ChatbotSseProbeLogger(),
+			$session
 		);
 
 		if ($scenario === 'stream_invalid') {

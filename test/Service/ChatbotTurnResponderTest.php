@@ -54,7 +54,8 @@ final class ChatbotTurnResponderTest extends TestCase {
 		$responder = new ChatbotTurnResponder(
 			$this->createStub(ILanguage::class),
 			new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
-			$logger
+			$logger,
+			new \Base3\Core\Session\NoSession\NoSession()
 		);
 		$result = json_decode($responder->respondRest(
 			$service,
@@ -68,4 +69,20 @@ final class ChatbotTurnResponderTest extends TestCase {
 		$this->assertSame('error', $result['type'] ?? null);
 		$this->assertStringContainsString('Deliberate test failure.', (string)($result['text'] ?? ''));
 	}
+	public function testSessionReleaseFailurePreventsExecution(): void {
+		$session = $this->createMock(\Base3\CoreFoundation\Session\Api\ISession::class);
+		$session->expects($this->once())->method('release')->willReturn(false);
+		$service = $this->createMock(IChatbotService::class);
+		$service->expects($this->never())->method('executeTurn');
+		$responder = new ChatbotTurnResponder(
+			$this->createStub(ILanguage::class),
+			new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
+			$this->createStub(ILogger::class),
+			$session
+		);
+		$result = json_decode($responder->respondRest($service, new ChatbotTurnRequest(['prompt' => 'Hello'])), true);
+		$this->assertSame('error', $result['type']);
+		$this->assertStringContainsString('could not be saved and released', $result['text']);
+	}
+
 }

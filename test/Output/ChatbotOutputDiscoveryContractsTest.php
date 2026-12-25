@@ -147,7 +147,8 @@ final class ChatbotOutputDiscoveryContractsTest extends TestCase {
 		return new ChatbotTurnResponder(
 			$this->createStub(ILanguage::class),
 			new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
-			$this->createStub(ILogger::class)
+			$this->createStub(ILogger::class),
+			new \Base3\Core\Session\NoSession\NoSession()
 		);
 	}
 

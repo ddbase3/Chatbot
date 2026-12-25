@@ -35,7 +35,8 @@ use RuntimeException;
 final class ChatbotTurnPreparationIntegrationTest extends TestCase {
 
 	public function testPreparedTurnIsConsumableOnlyOnceAndCannotContainBrowserChannelIdentity(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		$links = $this->createMock(ILinkTargetService::class);
 		$links->expects($this->once())->method('getLink')->willReturnCallback(function(array $target, array $params): string {
 			$this->assertSame(['name' => 'chatbotturnstream'], $target);
@@ -62,7 +63,8 @@ final class ChatbotTurnPreparationIntegrationTest extends TestCase {
 	}
 
 	public function testResumeOnlyTurnCanBePreparedAndClaimedWithoutInventingPrompt(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		$links = $this->createStub(ILinkTargetService::class);
 		$links->method('getLink')->willReturn('/stream');
 		$data = json_decode($this->prepare([

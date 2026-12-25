@@ -178,7 +178,7 @@ final class ChatbotServiceFlowConfigurationTest extends TestCase {
 		return new ChatbotService(
 			$request, $config, $execution,
 			new ChatbotTurnRequestFactory($request),
-			new ChatbotTurnResponder($language, new ChatbotTurnCancellationService($this->createStub(IStateStore::class)), $this->createStub(ILogger::class)),
+			new ChatbotTurnResponder($language, new ChatbotTurnCancellationService($this->createStub(IStateStore::class)), $this->createStub(ILogger::class), new \Base3\Core\Session\NoSession\NoSession()),
 			new ChatbotConversationChannelResolver(),
 			new ChatbotExtensionService(new ChatbotExtensionRegistry($map), $store),
 			new ChatbotOpeningMessageService($this->createStub(IAgentTextTaskService::class), $config, $language)

@@ -30,6 +30,12 @@ final class ChatbotTurnCancellationService {
 
 	private const TTL_SECONDS = 600;
 	private const KEY_PREFIX = 'chatbot.turn.cancel.';
+	private ?string $runningSessionId = null;
+
+	/** Bind the existing cancellation scope before the running turn releases its lock. */
+	public function bindRunningSession(): void {
+		$this->runningSessionId = trim(session_id());
+	}
 
 	public function __construct(
 		private readonly IStateStore $stateStore
@@ -64,7 +70,7 @@ final class ChatbotTurnCancellationService {
 			throw new RuntimeException('Chatbot cancellation requires a valid turn id.');
 		}
 
-		$sessionId = trim(session_id());
+		$sessionId = $this->runningSessionId ?? trim(session_id());
 		if ($sessionId === '') {
 			throw new RuntimeException('Chatbot cancellation requires an active session identity.');
 		}

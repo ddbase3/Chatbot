@@ -217,7 +217,8 @@ final class ChatbotAgentExecutionEdgeTest extends TestCase {
 			new ChatbotTurnResponder(
 				$this->createStub(ILanguage::class),
 				new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
-				$this->createStub(ILogger::class)
+				$this->createStub(ILogger::class),
+				new \Base3\Core\Session\NoSession\NoSession()
 			),
 			new ChatbotConversationChannelResolver(),
 			new ChatbotExtensionService(new ChatbotExtensionRegistry($map), $store),

@@ -29,7 +29,8 @@ use PHPUnit\Framework\TestCase;
 final class SessionChatbotTurnRequestStoreTest extends TestCase {
 
 	public function testStoreReturnsOpaqueIdAndClaimIsSingleUse(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		$turn = new PendingChatbotTurn('dummychatbotservice', new ChatbotTurnRequest(['prompt' => 'Hello', 'conversation_channel_id' => 'forged']));
 		$id = $store->store($turn);
 		$this->assertSame(1, preg_match('/^[a-f0-9]{48}$/', $id));
@@ -40,14 +41,15 @@ final class SessionChatbotTurnRequestStoreTest extends TestCase {
 	}
 
 	public function testMalformedClaimIdentifiersAreRejectedWithoutStartingSession(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		foreach (['', 'not-a-ticket', str_repeat('g', 48), str_repeat('a', 49)] as $id) {
 			$this->assertNull($store->claim($id));
 		}
 	}
 
 	public function testExpiredAndCorruptEntriesArePrunedBeforeClaim(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		$turn = new PendingChatbotTurn('dummychatbotservice', new ChatbotTurnRequest(['user' => 'hi']));
 		$id = $store->store($turn);
 		$oldId = str_repeat('a', 48);
@@ -59,14 +61,16 @@ final class SessionChatbotTurnRequestStoreTest extends TestCase {
 	}
 
 	public function testMissingTurnPayloadCannotBeClaimed(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		$id = $store->store(new PendingChatbotTurn('service', new ChatbotTurnRequest(['prompt' => 'hello'])));
 		$_SESSION[SessionChatbotTurnRequestStore::SESSION_KEY][$id]['turn'] = ['service_id' => '', 'payload' => []];
 		$this->assertNull($store->claim($id));
 	}
 
 	public function testMalformedSessionContainerIsReinitialized(): void {
-		$store = new SessionChatbotTurnRequestStore();
+		if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+		$store = new SessionChatbotTurnRequestStore(new \Base3\Core\Session\PhpSession\PhpSession());
 		$id = $store->store(new PendingChatbotTurn('service', new ChatbotTurnRequest(['prompt' => 'hello'])));
 		$_SESSION[SessionChatbotTurnRequestStore::SESSION_KEY] = 'corrupt';
 		$this->assertNull($store->claim($id));

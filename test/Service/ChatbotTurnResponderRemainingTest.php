@@ -108,7 +108,8 @@ final class ChatbotTurnResponderRemainingTest extends TestCase {
 		return new ChatbotTurnResponder(
 			$translator,
 			new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
-			$logger ?? $this->createStub(ILogger::class)
+			$logger ?? $this->createStub(ILogger::class),
+			new \Base3\Core\Session\NoSession\NoSession()
 		);
 	}
 }

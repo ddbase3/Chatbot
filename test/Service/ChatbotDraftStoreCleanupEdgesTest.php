@@ -81,6 +81,7 @@ final class ChatbotDraftStoreCleanupEdgesTest extends TestCase {
 	public function testAlreadyStartedSessionIsNotRestarted(): void {
 		$session = $this->createMock(ISession::class);
 		$session->method('started')->willReturn(true);
+		$session->method('withSession')->willReturnCallback(static fn(callable $work) => $work());
 		$session->expects($this->never())->method('start');
 		$session->method('get')->willReturn([]);
 		$session->expects($this->once())->method('set')->with(SessionChatbotConversationDraftStore::SESSION_KEY, []);

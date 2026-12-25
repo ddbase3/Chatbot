@@ -59,6 +59,13 @@ final class ChatbotDraftSessionStub implements ISession {
 		return true;
 	}
 
+
+	public function release(): bool { $this->started = false; return true; }
+	public function withSession(callable $work): mixed {
+		$active = $this->started();
+		if (!$this->start()) throw new \RuntimeException('Test session unavailable.');
+		try { return $work(); } finally { if (!$active) $this->release(); }
+	}
 	public function destroy(): bool {
 		$this->data = [];
 		$this->started = false;

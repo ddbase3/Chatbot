@@ -174,7 +174,8 @@ final class ChatbotTurnResponderTerminalContractsTest extends TestCase {
 		return new ChatbotTurnResponder(
 			$language,
 			new ChatbotTurnCancellationService($state ?? $this->createStub(IStateStore::class)),
-			$logger ?? $this->createStub(ILogger::class)
+			$logger ?? $this->createStub(ILogger::class),
+			new \Base3\Core\Session\NoSession\NoSession()
 		);
 	}
 }

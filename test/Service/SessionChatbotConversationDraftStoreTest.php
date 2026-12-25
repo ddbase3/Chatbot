@@ -90,7 +90,7 @@ final class SessionChatbotConversationDraftStoreTest extends TestCase {
 	public function testFailedSessionStartupIsReported(): void {
 		$session = $this->createStub(ISession::class);
 		$session->method('started')->willReturn(false);
-		$session->method('start')->willReturn(false);
+		$session->method('withSession')->willThrowException(new RuntimeException('Session unavailable.'));
 		$this->expectException(RuntimeException::class);
 		(new SessionChatbotConversationDraftStore($session))->getLatest('channel');
 	}

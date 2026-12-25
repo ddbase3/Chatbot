@@ -359,3 +359,7 @@ a new recipient or record. Successful file deletion removes access through
 the previous input download link. It does not erase chat history, existing
 logs, derived files, published artifacts, installed skills or retained backups.
 The configured host and provider remain responsible for their retention policies.
+
+## Session lock lifecycle during turns
+
+Existing pending-turn tickets and conversation drafts remain in the configured session backend with their existing retention and deletion behavior. Each read/modify/write operation is scoped and reloads current state. The long turn holds no session lock while calling providers. Cancellation retains its original session-scoped key and existing StateStore TTL; the established session identifier is held only in request memory. There are no new stores, transfers, or authorization grants. Concurrent deletion of a conversation and logout must be tested in the concrete host, including non-session memory backends.

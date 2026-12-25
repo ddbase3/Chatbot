@@ -21,6 +21,7 @@ use Base3\AssistantFoundation\Dto\AgentExecutionEvent;
 use Base3\AssistantRuntime\Service\CollectingAgentEventSink;
 use Base3\CoreFoundation\Language\Api\ILanguage;
 use Base3\CoreFoundation\Logger\Api\ILogger;
+use Base3\CoreFoundation\Session\Api\ISession;
 use Base3\Chatbot\Api\IChatbotService;
 use Base3\Chatbot\Dto\ChatbotTurnRequest;
 use Base3\Chatbot\Dto\ChatbotTurnResult;
@@ -34,7 +35,8 @@ final class ChatbotTurnResponder {
 	public function __construct(
 		private readonly ILanguage $language,
 		private readonly ChatbotTurnCancellationService $cancellationService,
-		private readonly ILogger $logger
+		private readonly ILogger $logger,
+		private readonly ISession $session
 	) {}
 
 	public static function getName(): string {
@@ -57,13 +59,15 @@ final class ChatbotTurnResponder {
 		);
 
 		try {
+			$this->cancellationService->bindRunningSession();
+			if (!$this->session->release()) throw new \RuntimeException('Chatbot session could not be saved and released.');
 			$result = $service->executeTurn($request, $sink);
 			if ($sink->isCancelled() || $result->getType() === 'cancelled') {
 				$result = ChatbotTurnResult::cancelled();
 			}
 		}
 		catch (Throwable $exception) {
-			if ($sink->isCancelled()) {
+			if ($this->isCancelledAfterFailure($sink, $service, $request)) {
 				$result = ChatbotTurnResult::cancelled();
 			}
 			else {
@@ -87,8 +91,6 @@ final class ChatbotTurnResponder {
 
 	public function respondSse(IChatbotService $service, ChatbotTurnRequest $request): string {
 		$transportSink = new SseAgentEventSink();
-		$transportSink->start();
-
 		$sink = new CancellableAgentEventSink(
 			$transportSink,
 			$this->cancellationService,
@@ -96,6 +98,9 @@ final class ChatbotTurnResponder {
 		);
 
 		try {
+			$this->cancellationService->bindRunningSession();
+			if (!$this->session->release()) throw new \RuntimeException('Chatbot session could not be saved and released.');
+			$transportSink->start();
 			$result = $service->executeTurn($request, $sink);
 			if ($sink->isCancelled() || $result->getType() === 'cancelled') {
 				$transportSink->finish('cancelled');
@@ -105,7 +110,7 @@ final class ChatbotTurnResponder {
 			}
 		}
 		catch (Throwable $exception) {
-			if ($sink->isCancelled()) {
+			if ($this->isCancelledAfterFailure($sink, $service, $request)) {
 				$transportSink->finish('cancelled');
 			}
 			else {
@@ -224,6 +229,15 @@ final class ChatbotTurnResponder {
 				'exception' => $exception
 			]
 		);
+	}
+
+	private function isCancelledAfterFailure(CancellableAgentEventSink $sink, IChatbotService $service, ChatbotTurnRequest $request): bool {
+		try {
+			return $sink->isCancelled();
+		} catch (Throwable $failure) {
+			$this->logExecutionFailure($failure, $service, $request, 'cancellation-check');
+			return false;
+		}
 	}
 
 	private function clearCancellation(string $turnId): void {

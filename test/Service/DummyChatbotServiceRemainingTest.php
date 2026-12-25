@@ -100,7 +100,8 @@ final class DummyChatbotServiceRemainingTest extends TestCase {
 			new ChatbotTurnResponder(
 				$this->createStub(ILanguage::class),
 				new ChatbotTurnCancellationService($this->createStub(IStateStore::class)),
-				$this->createStub(ILogger::class)
+				$this->createStub(ILogger::class),
+				new \Base3\Core\Session\NoSession\NoSession()
 			),
 			$config,
 			new ChatbotOpeningMessageService($this->createStub(IAgentTextTaskService::class), $config, $this->createStub(ILanguage::class))

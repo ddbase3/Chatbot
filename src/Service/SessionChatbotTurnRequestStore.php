@@ -19,7 +19,7 @@ namespace Base3\Chatbot\Service;
 
 use Base3\Chatbot\Api\IChatbotTurnRequestStore;
 use Base3\Chatbot\Dto\PendingChatbotTurn;
-use RuntimeException;
+use Base3\CoreFoundation\Session\Api\ISession;
 
 /**
  * Session-backed, one-time store for large chatbot turn payloads.
@@ -33,68 +33,43 @@ final class SessionChatbotTurnRequestStore implements IChatbotTurnRequestStore {
 		return 'sessionchatbotturnrequeststore';
 	}
 
+	public function __construct(private readonly ISession $session) {}
+
 	public function store(PendingChatbotTurn $turn): string {
-		$this->ensureSession();
-		$this->removeExpiredEntries();
-
-		$id = bin2hex(random_bytes(24));
-		$_SESSION[self::SESSION_KEY][$id] = [
-			'created_at' => time(),
-			'expires_at' => time() + self::TTL_SECONDS,
-			'turn' => $turn->toArray()
-		];
-
-		return $id;
+		return $this->session->withSession(function() use ($turn): string {
+			$entries = $this->currentEntries();
+			$id = bin2hex(random_bytes(24));
+			$entries[$id] = [
+				'created_at' => time(),
+				'expires_at' => time() + self::TTL_SECONDS,
+				'turn' => $turn->toArray()
+			];
+			$this->session->set(self::SESSION_KEY, $entries);
+			return $id;
+		});
 	}
 
 	public function claim(string $id): ?PendingChatbotTurn {
 		$id = strtolower(trim($id));
-		if (preg_match('/^[a-f0-9]{48}$/', $id) !== 1) {
-			return null;
-		}
-
-		$this->ensureSession();
-		$this->removeExpiredEntries();
-
-		$entry = $_SESSION[self::SESSION_KEY][$id] ?? null;
-		unset($_SESSION[self::SESSION_KEY][$id]);
-
-		if (!is_array($entry) || !is_array($entry['turn'] ?? null)) {
-			return null;
-		}
-
-		return PendingChatbotTurn::fromArray($entry['turn']);
+		if (preg_match('/^[a-f0-9]{48}$/', $id) !== 1) return null;
+		return $this->session->withSession(function() use ($id): ?PendingChatbotTurn {
+			$entries = $this->currentEntries();
+			$entry = $entries[$id] ?? null;
+			unset($entries[$id]);
+			$this->session->set(self::SESSION_KEY, $entries);
+			if (!is_array($entry) || !is_array($entry['turn'] ?? null)) return null;
+			return PendingChatbotTurn::fromArray($entry['turn']);
+		});
 	}
 
-	private function ensureSession(): void {
-		if (session_status() === PHP_SESSION_ACTIVE) {
-			if (!isset($_SESSION[self::SESSION_KEY]) || !is_array($_SESSION[self::SESSION_KEY])) {
-				$_SESSION[self::SESSION_KEY] = [];
-			}
-			return;
-		}
-
-		if (headers_sent()) {
-			throw new RuntimeException('Chatbot turn session cannot be started after headers were sent.');
-		}
-
-		if (!session_start()) {
-			throw new RuntimeException('Chatbot turn session could not be started.');
-		}
-
-		if (!isset($_SESSION[self::SESSION_KEY]) || !is_array($_SESSION[self::SESSION_KEY])) {
-			$_SESSION[self::SESSION_KEY] = [];
-		}
-	}
-
-	private function removeExpiredEntries(): void {
+	private function currentEntries(): array {
+		$entries = $this->session->get(self::SESSION_KEY, []);
+		if (!is_array($entries)) return [];
 		$now = time();
-
-		foreach ($_SESSION[self::SESSION_KEY] as $id => $entry) {
+		foreach ($entries as $id => $entry) {
 			$expiresAt = is_array($entry) ? (int)($entry['expires_at'] ?? 0) : 0;
-			if ($expiresAt <= $now) {
-				unset($_SESSION[self::SESSION_KEY][$id]);
-			}
+			if ($expiresAt <= $now) unset($entries[$id]);
 		}
+		return $entries;
 	}
 }

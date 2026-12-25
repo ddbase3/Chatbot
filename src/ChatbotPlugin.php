@@ -123,13 +123,14 @@ class ChatbotPlugin implements IPlugin {
 				fn($c) => new ChatbotTurnResponder(
 					$c->get(ILanguage::class),
 					$c->get(ChatbotTurnCancellationService::class),
-					$c->get(ILogger::class)
+					$c->get(ILogger::class),
+					$c->get(ISession::class)
 				),
 				IContainer::SHARED | IContainer::NOOVERWRITE
 			)
 			->set(
 				SessionChatbotTurnRequestStore::class,
-				fn() => new SessionChatbotTurnRequestStore(),
+				fn($c) => new SessionChatbotTurnRequestStore($c->get(ISession::class)),
 				IContainer::SHARED | IContainer::NOOVERWRITE
 			)
 			->set(
