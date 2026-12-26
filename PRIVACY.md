@@ -337,7 +337,11 @@ existing StateStore integration. The browser receives scoped artifact metadata,
 not provider credentials or direct provider URLs. The assistant and existing
 tool logs or chat memory may receive a host download link containing the
 configuration, conversation, artifact ID and ETag. It has no bearer secret and
-does not authorize anonymous or other-user downloads. Existing log and memory
+does not authorize anonymous or other-user downloads. The browser transports
+the complete quoted ETag as a reversible base64url token in URLs and form
+fields; it is not encryption or a credential. The host restores the exact
+revision before applying the existing checks. No request globals or host
+security filters are changed. Existing log and memory
 retention rules apply; browser history may retain the link. Scope withdrawal
 and artifact expiry prevent reuse. No new store or recipient is introduced.
 Explicit new-chat release waits

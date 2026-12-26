@@ -252,7 +252,7 @@ requests to list actual input files (with a separate cursor) or download a
 canonical input path at the exact ETag. To remove an uploaded file, the Input
 card sends a confirmed same-origin POST to the same endpoint with
 `X-BASE3-Workspace: 1`, `workspace_action=delete`, `area=input`, `path` and
-the listed `etag`. The verified conversation and configured runtime enforce
+the browser-encoded revision in `etag`. The verified conversation and configured runtime enforce
 write authorization and delete that exact revision. GET, cross-site, stale,
 missing, unallocated and foreign-conversation requests fail. The runtime
 does not allocate on deletion. Default list/download behavior remains the
@@ -267,11 +267,32 @@ With Markdown rendering enabled, ask the agent to publish a file from
 generates the link for the conversation workspace output using the current
 chatbot identity, conversation ID, artifact ID and ETag. The workspace panel
 continues to use the same authenticated download action. No change to the
-provider, browser token handling or workspace selection is needed. A link
+provider or workspace selection is needed. A link
 does not grant access: it works only while the current actor is allowed,
 the conversation and artifact exist, and the published revision is valid.
 The same behavior applies to session-only workspaces until their session
 scope is released or expires.
+
+### Browser revision transport
+
+Workspace ETags are opaque strong HTTP validators and include their quotation
+marks. The authenticated chatbot output expects the browser to send `etag`
+and `catalog_etag` as `b64u.` followed by unpadded RFC 4648 base64url of the
+complete original ETag (for example `"r1"` becomes `b64u.InIxIg`). The
+existing output strictly decodes and validates the parameter before forwarding
+it unchanged to the configured runtime. This applies to artifact/input
+downloads, input deletion and both direct archive and artifact skill
+installation. Lists and upload results retain their original JSON metadata;
+`sha256`, paths and IDs remain unchanged. The sandbox API, host request
+handling and authorization/revision checks are not modified.
+
+Complete, correctly quoted ETags in existing links or form requests are still
+accepted. Quote-stripped bare values, malformed tokens and weak validators
+are rejected rather than guessed. When the host has previously removed the
+quotes, reload the conversation in the updated ClientStack or access its
+Output list to rebuild the download card from the authorized artifact
+metadata. An old raw hyperlink copied outside the UI can still fail on such
+a host. No artifacts have to be regenerated.
 
 ## Long-running REST and SSE turns
 

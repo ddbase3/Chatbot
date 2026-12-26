@@ -69,7 +69,8 @@ final class ChatbotTurnRequestFactory {
 	 * Build host links for artifacts returned during this explicit turn.
 	 * The callback captures only the host link generator and turn identity.
 	 * The existing workspace download action checks all permissions and the
-	 * exact immutable artifact revision again on every GET.
+	 * exact immutable artifact revision again on every GET. The browser link
+	 * carries a lossless transport token, not raw HTTP field syntax.
 	 *
 	 * @return \Closure(string,string):string
 	 * @throws \RuntimeException If the host link generator or identity is missing.
@@ -86,7 +87,7 @@ final class ChatbotTurnRequestFactory {
 		}
 		return static fn(string $artifactId, string $etag): string => $links->getLink(
 			['name' => ChatbotConversationWorkspaceOutput::getName()],
-			$params + ['workspace_action' => 'download', 'artifact_id' => $artifactId, 'etag' => $etag]
+			$params + ['workspace_action' => 'download', 'artifact_id' => $artifactId, 'etag' => WorkspaceRevisionTransport::encode($etag)]
 		);
 	}
 

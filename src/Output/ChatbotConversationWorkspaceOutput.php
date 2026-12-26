@@ -21,6 +21,7 @@ use Base3\CoreFoundation\Api\IOutput;
 use Base3\CoreFoundation\Api\IRequest;
 use Base3\CoreFoundation\Logger\Api\ILogger;
 use Base3\Chatbot\Service\ChatbotConversationService;
+use Base3\Chatbot\Service\WorkspaceRevisionTransport;
 use RuntimeException;
 use Throwable;
 
@@ -59,7 +60,11 @@ final class ChatbotConversationWorkspaceOutput implements IOutput {
 			$args = [];
 			foreach (['artifact_id','etag','sha256','catalog_etag','cursor','area','path'] as $key) {
 				$value = $this->value($key);
-				if ($value !== '') $args[$key] = $value;
+				if ($value !== '') {
+					$args[$key] = in_array($key, ['etag', 'catalog_etag'], true)
+						? WorkspaceRevisionTransport::decode($value)
+						: $value;
+				}
 			}
 			if ($action === 'upload' || $action === 'install') {
 				$file = $this->request->files('file');
